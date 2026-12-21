@@ -4,6 +4,7 @@ import { useMarket } from './composables/useMarket'
 import OrderBookView from './components/OrderBookView.vue'
 import PriceChart from './components/PriceChart.vue'
 import TradeTape from './components/TradeTape.vue'
+import ControlPanel from './components/ControlPanel.vue'
 
 const { market, running, start, stop } = useMarket()
 
@@ -34,9 +35,16 @@ function submit() {
       </label>
       <span>Last price: {{ market.lastPrice }}</span>
       <span>Spread: {{ market.book.spread ?? '-' }}</span>
+      <span>Stops waiting: {{ market.stops.length }}</span>
+      <span>Stops fired: {{ market.stopsFired }}</span>
       <span>Tick: {{ market.tickCount }}</span>
     </div>
 
+    <ControlPanel
+      @big-order="(side, qty) => market.bigOrder(side, qty)"
+      @news="(direction) => market.newsShock(direction)"
+    />
+    
     <PriceChart :points="market.history" />
 
     <div class="row">

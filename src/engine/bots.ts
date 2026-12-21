@@ -3,7 +3,7 @@ import type { Side } from './types'
 
 // Every bot has one job: look at the market and maybe place an order
 export interface Bot {
-  act(book: OrderBook, lastPrice: number): void
+  act(book: OrderBook, lastPrice: number,bias?:number): void
 }
 
 export function randomInt(min: number, max: number): number {
@@ -12,11 +12,13 @@ export function randomInt(min: number, max: number): number {
 
 // Places random orders: mostly limit orders near the last price, sometimes market orders
 export class RandomTrader implements Bot {
-  act(book: OrderBook, lastPrice: number) {
-    const side: Side = Math.random() < 0.5 ? 'buy' : 'sell'
+  // bias +1 pushes every bot to buy, -1 pushes them to sell, 0 is normal
+  act(book: OrderBook, lastPrice: number,bias = 0) {
+    const side: Side = Math.random() < 0.5 + 0.4 * bias? 'buy' : 'sell'
     const qty = randomInt(1, 10)
+    const marketChance = bias === 0 ? 0.3 : 0.6 // panic means more market orders
 
-    if (Math.random() < 0.7) {
+    if (Math.random() < marketChance) {
       const price = Math.max(1, lastPrice + randomInt(-3, 3))
       book.addLimitOrder(side, price, qty)
     } else {
@@ -32,7 +34,7 @@ export class MarketMaker implements Bot {
   private halfSpread: number
   private qty: number
 
-  constructor(halfSpread = 100 , qty = 15) {
+  constructor(halfSpread = 20 , qty = 15) {
     this.halfSpread = halfSpread
     this.qty = qty
   }
