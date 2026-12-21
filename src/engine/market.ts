@@ -1,5 +1,5 @@
 import { OrderBook } from './OrderBook'
-import { RandomTrader, type Bot } from './bots'
+import { RandomTrader,MarketMaker, type Bot } from './bots'
 
 export const START_PRICE = 100
 
@@ -14,6 +14,8 @@ export class Market {
   history: PricePoint[] = []
   tickCount = 0
   private startTime = Math.floor(Date.now() / 1000)
+  maker=new MarketMaker()
+  makerOn=true
 
   constructor(botCount = 20) {
     for (let i = 0; i < botCount; i++) this.bots.push(new RandomTrader())
@@ -35,6 +37,9 @@ export class Market {
 
   // One step of time: every bot gets one chance to act
   tick() {
+    if (this.makerOn) this.maker.act(this.book, this.lastPrice)
+    else this.maker.pull(this.book)
+
     for (const bot of this.bots) bot.act(this.book, this.lastPrice)
     this.tickCount++
     this.history.push({

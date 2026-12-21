@@ -24,3 +24,35 @@ export class RandomTrader implements Bot {
     }
   }
 }
+
+// Always offers to buy a little below the fair price and sell a little above it
+export class MarketMaker implements Bot {
+  private quoteIds: number[] = []
+  private fair: number | null = null
+  private halfSpread: number
+  private qty: number
+
+  constructor(halfSpread = 100 , qty = 15) {
+    this.halfSpread = halfSpread
+    this.qty = qty
+  }
+
+  act(book: OrderBook, lastPrice: number) {
+    this.pull(book) // take down the old quotes first
+
+    // "Fair price" follows the last trade slowly: it moves 20% of the way each tick
+    this.fair = this.fair === null ? lastPrice : this.fair + 0.2 * (lastPrice - this.fair)
+    const mid = Math.round(this.fair)
+
+    book.addLimitOrder('buy', Math.max(1, mid - this.halfSpread), this.qty)
+    this.quoteIds.push(book.lastOrderId)
+    book.addLimitOrder('sell', mid + this.halfSpread, this.qty)
+    this.quoteIds.push(book.lastOrderId)
+  }
+
+  // Cancel every quote this bot still has in the book
+  pull(book: OrderBook) {
+    for (const id of this.quoteIds) book.cancel(id)
+    this.quoteIds = []
+  }
+}

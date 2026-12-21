@@ -56,4 +56,11 @@ describe('OrderBook', () => {
     expect(trades[0]!.sellOrderId).toBe(1)
     expect(book.asks[0]!.id).toBe(2)
   })
+
+  it('cancels a resting order', () => {
+    const book = new OrderBook()
+    book.addLimitOrder('buy', 99, 5)
+    book.cancel(book.lastOrderId)
+    expect(book.bids).toHaveLength(0)
+  })
 })

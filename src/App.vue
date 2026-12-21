@@ -29,7 +29,11 @@ function submit() {
       <button @click="running ? stop() : start()">
         {{ running ? 'Stop' : 'Start' }}
       </button>
+      <label>
+        <input type="checkbox" v-model="market.makerOn" /> Market maker
+      </label>
       <span>Last price: {{ market.lastPrice }}</span>
+      <span>Spread: {{ market.book.spread ?? '-' }}</span>
       <span>Tick: {{ market.tickCount }}</span>
     </div>
 

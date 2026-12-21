@@ -20,6 +20,17 @@ export class OrderBook {
     return this.bestAsk - this.bestBid
   }
 
+  // Id of the most recently created order
+  get lastOrderId(): number {
+    return this.nextOrderId - 1
+  }
+
+  // Remove a resting order (does nothing if it was already filled)
+  cancel(id: number): void {
+    this.bids = this.bids.filter((o) => o.id !== id)
+    this.asks = this.asks.filter((o) => o.id !== id)
+  }
+
   // Limit order: trade if the price crosses the other side, rest the leftover in the book
   addLimitOrder(side: Side, price: number, qty: number): Trade[] {
     const order = this.newOrder(side, price, qty)
