@@ -17,9 +17,9 @@ function toLevels(orders: Order[]) {
   return [...levels].map(([price, qty]) => ({ price, qty }))
 }
 
-const bidLevels = computed(() => toLevels(props.bids))
-// asks arrive lowest first; reverse so the best ask sits right above the spread
-const askLevels = computed(() => toLevels(props.asks).reverse())
+const bidLevels = computed(() => toLevels(props.bids).slice(0,8))
+// take the 8 best asks first, then reverse so the best ask sits right above the spread
+const askLevels = computed(() => toLevels(props.asks).slice(0,8).reverse())
 </script>
 
 <template>
