@@ -19,4 +19,12 @@ describe('Market', () => {
     expect(market.stopsFired).toBe(2)
     expect(market.lastPrice).toBe(96)
   })
+
+  it('followers can be switched off', () => {
+    const market = new Market(0, 3)
+    market.followersOn = false
+    for (let i = 0; i < 20; i++) market.tick()
+    expect(market.book.trades).toHaveLength(0)
+  })
+  
 })

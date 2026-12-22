@@ -33,6 +33,9 @@ function submit() {
       <label>
         <input type="checkbox" v-model="market.makerOn" /> Market maker
       </label>
+      <label>
+        <input type="checkbox" v-model="market.followersOn" /> Trend followers
+      </label>
       <span>Last price: {{ market.lastPrice }}</span>
       <span>Spread: {{ market.book.spread ?? '-' }}</span>
       <span>Stops waiting: {{ market.stops.length }}</span>
@@ -44,7 +47,7 @@ function submit() {
       @big-order="(side, qty) => market.bigOrder(side, qty)"
       @news="(direction) => market.newsShock(direction)"
     />
-    
+
     <PriceChart :points="market.history" />
 
     <div class="row">

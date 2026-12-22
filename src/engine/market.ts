@@ -1,5 +1,5 @@
 import { OrderBook } from './OrderBook'
-import { RandomTrader,MarketMaker,randomInt, type Bot } from './bots'
+import { RandomTrader,MarketMaker,TrendFollower,randomInt, type Bot } from './bots'
 import type { Side } from './types'
 
 export const START_PRICE = 100
@@ -19,6 +19,8 @@ export interface StopOrder {
 export class Market {
   book = new OrderBook()
   bots: Bot[] = []
+  followers: Bot[] = []
+  followersOn = true
   maker=new MarketMaker()
   makerOn=true
   stops: StopOrder[] = []
@@ -29,8 +31,9 @@ export class Market {
   newsTicks = 0 // ticks the news still lasts
   private startTime = Math.floor(Date.now() / 1000)
 
-  constructor(botCount = 20) {
+  constructor(botCount = 20,followerCount = 3) {
     for (let i = 0; i < botCount; i++) this.bots.push(new RandomTrader())
+    for (let i = 0; i < followerCount; i++) this.followers.push(new TrendFollower())
     this.seedBook()
     this.addStops(5)
     this.history.push({ time: this.startTime, value: START_PRICE })
@@ -100,9 +103,11 @@ export class Market {
 
     const bias = newsActive ? this.newsBias : 0
     for (const bot of this.bots) bot.act(this.book, this.lastPrice, bias)
-
+    if (this.followersOn) {
+      for (const f of this.followers) f.act(this.book, this.lastPrice)
+    }
     this.runStops()
-    if (this.tickCount % 10 === 0) this.addStops(3)
+    if (this.tickCount % 10 === 0 && this.stops.length < 8) this.addStops(3)
 
     if (newsActive) this.newsTicks--
     this.tickCount++

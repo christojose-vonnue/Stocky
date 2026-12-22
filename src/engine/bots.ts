@@ -58,3 +58,55 @@ export class MarketMaker implements Bot {
     this.quoteIds = []
   }
 }
+
+// Buys because the price is rising and sells because it is falling
+export class TrendFollower implements Bot {
+  private prices: number[] = []
+  private position = 0 // shares held (negative = sold short)
+  private exiting = false
+  private window: number
+  private threshold: number
+  private maxPosition: number
+  private qtyMax: number
+
+  constructor(window = 20, threshold = 10, maxPosition = 20, qtyMax = 30) {
+    this.window = window
+    this.threshold = threshold
+    this.maxPosition = maxPosition
+    this.qtyMax = qtyMax
+  }
+
+  act(book: OrderBook, lastPrice: number) {
+    this.prices.push(lastPrice)
+    if (this.prices.length > this.window) this.prices.shift() // keep a rolling window
+
+    // Position full: take profit a little each tick until flat, then start over
+    if (this.exiting) {
+      const side: Side = this.position > 0 ? 'sell' : 'buy'
+      this.trade(book, side, Math.min(Math.abs(this.position), this.qtyMax * 2))
+      if (this.position === 0) {
+        this.exiting = false
+        this.prices = []
+      }
+      return
+    }
+
+    if (this.prices.length < this.window) return // not enough history yet
+    if (Math.abs(this.position) >= this.maxPosition) {
+      this.exiting = true
+      return
+    }
+
+    // Follow the move: price up over the window -> buy, down -> sell
+    const move = lastPrice - this.prices[0]!
+    if (move >= this.threshold) this.trade(book, 'buy', randomInt(1, this.qtyMax))
+    else if (move <= -this.threshold) this.trade(book, 'sell', randomInt(1, this.qtyMax))
+  }
+
+  // Market order; the bot's position changes by what was actually filled
+  private trade(book: OrderBook, side: Side, qty: number) {
+    const filled = book.addMarketOrder(side, qty).reduce((sum, t) => sum + t.qty, 0)
+    this.position += side === 'buy' ? filled : -filled
+    if (filled === 0 && this.exiting) this.position = 0 // nobody to trade with: give up
+  }
+}
