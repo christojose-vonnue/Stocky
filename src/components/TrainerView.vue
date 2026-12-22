@@ -1,0 +1,1 @@
+<template><h2>Chart Trainer (coming in Stage 2)</h2></template>

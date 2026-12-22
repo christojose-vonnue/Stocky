@@ -1,0 +1,17 @@
+export const MARKET_OPEN = 9 * 60 + 15 // 555 = 9:15 as minutes since midnight
+export const MARKET_CLOSE = 15 * 60 + 30 // 930 = 15:30 (exclusive)
+
+export interface Candle {
+  date: string // "2019-03-12"
+  minutes: number // start of the candle, minutes since midnight
+  open: number
+  high: number
+  low: number
+  close: number
+  volume: number
+}
+
+export interface Session {
+  date: string
+  candles: Candle[]
+}
