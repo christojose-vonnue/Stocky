@@ -5,6 +5,7 @@ import DecisionForm from './DecisionForm.vue'
 import { useTrainer } from '../composables/useTrainer'
 import { loadSessions, loadSymbols, pickRound } from '../trainer/deck'
 import { openingRange, vwap } from '../trainer/indicators'
+import InfoButton from './InfoButton.vue'
 
 const symbols = ref<string[]>([])
 
@@ -36,6 +37,7 @@ const levels = computed(() => {
 <template>
   <section style="padding: 8px">
     <button :disabled="state === 'loading'" @click="newRound">New round</button>
+    <InfoButton />
     <p v-if="state === 'loading'">Loading...</p>
     <p v-else-if="state === 'error'">Could not load data. Did you run scripts/prepare.ts?</p>
     <template v-else-if="round">
