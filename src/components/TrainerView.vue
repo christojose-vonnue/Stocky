@@ -1,26 +1,21 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import CandleChart from './CandleChart.vue'
-import { loadSessions, loadSymbols, pickRound, type Round } from '../trainer/deck'
+import DecisionForm from './DecisionForm.vue'
+import { useTrainer } from '../composables/useTrainer'
+import { loadSessions, loadSymbols, pickRound } from '../trainer/deck'
 import { openingRange, vwap } from '../trainer/indicators'
 
-const state = ref<'loading' | 'ready' | 'error'>('loading')
-const round = ref<Round | null>(null)
 const symbols = ref<string[]>([])
 
-async function newRound() {
-  state.value = 'loading'
-  try {
-    if (symbols.value.length === 0) symbols.value = await loadSymbols()
-    const symbol = symbols.value[Math.floor(Math.random() * symbols.value.length)]!
-    round.value = pickRound(symbol, await loadSessions(symbol))
-    state.value = 'ready'
-  } catch (e) {
-    console.error(e)
-    state.value = 'error'
-  }
+// how to get one round; useTrainer decides when to call it
+async function loadRound() {
+  if (symbols.value.length === 0) symbols.value = await loadSymbols()
+  const symbol = symbols.value[Math.floor(Math.random() * symbols.value.length)]!
+  return pickRound(symbol, await loadSessions(symbol))
 }
-onMounted(newRound)
+
+const { state, round, decision, newRound, submit } = useTrainer(loadRound)
 
 // computed from the visible candles only
 const vwapValues = computed(() => (round.value ? vwap(round.value.visible) : []))
@@ -46,6 +41,12 @@ const levels = computed(() => {
     <template v-else-if="round">
       <p>Stock and date are hidden. Orange line: VWAP. Dashed: previous day (PDH, PDL, PDC) and opening range (ORH, ORL).</p>
       <CandleChart :candles="round.visible" :vwap="vwapValues" :levels="levels" />
+
+      <DecisionForm v-if="state === 'deciding'" @commit="submit" />
+      <p v-else-if="decision">
+        Locked: <strong>{{ decision.direction }}</strong>
+        ({{ decision.confidence }}, {{ decision.pattern }}). "{{ decision.reason }}"
+      </p>
     </template>
   </section>
 </template>

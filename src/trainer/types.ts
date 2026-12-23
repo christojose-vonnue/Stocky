@@ -21,3 +21,14 @@ export interface Level {
   title: string
   color: string
 }
+
+export type Direction = 'up' | 'down' | 'sideways'
+export type Confidence = 'low' | 'medium' | 'high'
+export type Pattern = 'breakout' | 'vwap' | 'pullback' | 'range' | 'reversal'
+
+export interface Decision {
+  direction: Direction
+  confidence: Confidence
+  pattern: Pattern
+  reason: string
+}
