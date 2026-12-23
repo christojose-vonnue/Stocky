@@ -1,8 +1,13 @@
 import type { Candle, Session } from './types'
 
+export const MAX_GAP = 0.15 // open vs previous close
 const MIN_CANDLES = 70 // a full 5-minute session has 75
-const MAX_GAP = 0.15 // open vs previous close
 const MAX_SWING = 0.2 // high vs low inside one session
+
+export function gapBetween(prev: Session, s: Session): number {
+  const prevClose = prev.candles[prev.candles.length - 1]!.close
+  return Math.abs(s.candles[0]!.open / prevClose - 1)
+}
 
 export function groupSessions(candles: Candle[]): Session[] {
   const sessions: Session[] = []
@@ -24,8 +29,7 @@ export function cleanSessions(sessions: Session[]): Session[] {
     if (s.candles.length < MIN_CANDLES) drop.add(i)
 
     const prev = sessions[i - 1]
-    const first = s.candles[0]!
-    const gap = prev ? Math.abs(first.open / prev.candles[prev.candles.length - 1]!.close - 1) : 0
+    const gap = prev ? gapBetween(prev, s) : 0
     const swing = Math.max(...s.candles.map((c) => c.high / c.low)) - 1
 
     if (gap > MAX_GAP || swing > MAX_SWING) {

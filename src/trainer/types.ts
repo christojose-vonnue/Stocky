@@ -15,3 +15,9 @@ export interface Session {
   date: string
   candles: Candle[]
 }
+
+export interface Level {
+  price: number
+  title: string
+  color: string
+}
