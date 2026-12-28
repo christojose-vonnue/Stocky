@@ -11,7 +11,7 @@ import {
 
 interface Point { time: number; value: number }
 
-const props = defineProps<{ points: Point[] }>()
+const props = defineProps<{ points: Point[]; theme: 'dark' | 'light' }>()
 
 const container = ref<HTMLDivElement | null>(null)
 let chart: IChartApi
@@ -21,33 +21,49 @@ function toPoint(p: Point) {
   return { time: p.time as UTCTimestamp, value: p.value }
 }
 
-// The chart library draws into a plain div, so we create it once the div exists
-onMounted(() => {
-  chart = createChart(container.value!, {
-    autoSize: true,
+const chartOptions = (theme: 'dark' | 'light') => {
+  const light = theme === 'light'
+  return {
     layout: {
-      background: { type: ColorType.Solid, color: '#0d1118' },
-      textColor: '#9ba9bd',
+      background: { type: ColorType.Solid, color: light ? '#ffffff' : '#0d1118' },
+      textColor: light ? '#4b5c70' : '#9ba9bd',
       fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
     },
     grid: {
-      vertLines: { color: '#263244' },
-      horzLines: { color: '#263244' },
+      vertLines: { color: light ? '#d7e0eb' : '#263244' },
+      horzLines: { color: light ? '#d7e0eb' : '#263244' },
     },
     crosshair: {
-      vertLine: { color: '#4da3ff', labelBackgroundColor: '#4da3ff' },
-      horzLine: { color: '#4da3ff', labelBackgroundColor: '#4da3ff' },
+      vertLine: {
+        color: light ? '#2563eb' : '#4da3ff',
+        labelBackgroundColor: light ? '#2563eb' : '#4da3ff',
+      },
+      horzLine: {
+        color: light ? '#2563eb' : '#4da3ff',
+        labelBackgroundColor: light ? '#2563eb' : '#4da3ff',
+      },
     },
     rightPriceScale: {
-      borderColor: '#263244',
-      textColor: '#718096',
+      borderColor: light ? '#d7e0eb' : '#263244',
+      textColor: light ? '#74839a' : '#718096',
     },
     timeScale: {
-      borderColor: '#263244',
+      borderColor: light ? '#d7e0eb' : '#263244',
       timeVisible: true,
       secondsVisible: true,
     },
-  })
+  }
+}
+
+function applyTheme() {
+  if (!chart || !series) return
+  chart.applyOptions(chartOptions(props.theme))
+  series.applyOptions({ color: props.theme === 'light' ? '#2563eb' : '#4da3ff' })
+}
+
+// The chart library draws into a plain div, so we create it once the div exists
+onMounted(() => {
+  chart = createChart(container.value!, { autoSize: true, ...chartOptions(props.theme) })
   series = chart.addSeries(LineSeries, {
     color: '#4da3ff',
     lineWidth: 2,
@@ -65,6 +81,8 @@ watch(
     if (last) series.update(toPoint(last))
   },
 )
+
+watch(() => props.theme, applyTheme)
 
 onUnmounted(() => chart.remove())
 </script>

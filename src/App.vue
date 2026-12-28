@@ -7,6 +7,7 @@ import TradeTape from './components/TradeTape.vue'
 import ControlPanel from './components/ControlPanel.vue'
 
 const { market, running, start, stop } = useMarket()
+defineProps<{ theme: 'dark' | 'light' }>()
 
 const side = ref<'buy' | 'sell'>('buy')
 const kind = ref<'limit' | 'market'>('limit')
@@ -109,7 +110,7 @@ function submit() {
         </div>
         <span class="chart-caption">1-second ticks</span>
       </div>
-      <PriceChart :points="market.history" />
+      <PriceChart :points="market.history" :theme="theme" />
     </section>
 
     <div class="market-grid">
@@ -259,7 +260,7 @@ h2 {
   padding: var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: linear-gradient(145deg, rgba(17, 23, 32, 0.96), rgba(13, 17, 24, 0.96));
+  background: var(--color-panel-gradient);
   box-shadow: var(--shadow-panel);
 }
 

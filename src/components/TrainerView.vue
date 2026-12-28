@@ -15,6 +15,7 @@ import { randomSessions } from '../trainer/randomWalk'
 import { RANDOM_SYMBOL } from '../trainer/stats'
 
 const symbols = ref<string[]>([])
+defineProps<{ theme: 'dark' | 'light' }>()
 
 // how to get one round; useTrainer decides when to call it
 const useRandom = ref(false)
@@ -140,7 +141,13 @@ const levels = computed(() => {
               <span><i class="level-key"></i>Reference levels</span>
             </span>
           </div>
-          <CandleChart :key="state" :candles="shown" :vwap="vwapValues" :levels="levels" />
+          <CandleChart
+            :key="state"
+            :candles="shown"
+            :vwap="vwapValues"
+            :levels="levels"
+            :theme="theme"
+          />
         </section>
 
         <aside class="panel decision-panel" aria-label="Decision panel">
@@ -302,7 +309,7 @@ h2 {
   padding: var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: linear-gradient(145deg, rgba(17, 23, 32, 0.96), rgba(13, 17, 24, 0.96));
+  background: var(--color-panel-gradient);
   box-shadow: var(--shadow-panel);
 }
 

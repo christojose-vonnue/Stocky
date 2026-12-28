@@ -90,7 +90,7 @@ const sections = computed(() =>
   padding: var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: linear-gradient(145deg, rgba(17, 23, 32, 0.96), rgba(13, 17, 24, 0.96));
+  background: var(--color-panel-gradient);
   box-shadow: var(--shadow-panel);
 }
 

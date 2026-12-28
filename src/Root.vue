@@ -4,40 +4,52 @@ import Simulator from './App.vue'
 import TrainerView from './components/TrainerView.vue'
 
 const tab = ref<'sim' | 'trainer'>('sim')
+const theme = ref<'dark' | 'light'>('dark')
 </script>
 
 <template>
-  <div class="app-shell">
+  <div class="app-shell" :data-theme="theme">
     <header class="topbar">
       <div class="brand" aria-label="Stocky">
         <span class="brand-mark">S</span>
         <span>Stocky</span>
       </div>
-      <nav class="tabs" aria-label="Workspace">
+      <div class="header-actions">
+        <nav class="tabs" aria-label="Workspace">
+          <button
+            type="button"
+            class="tab"
+            :class="{ active: tab === 'sim' }"
+            :aria-pressed="tab === 'sim'"
+            @click="tab = 'sim'"
+          >
+            Simulator
+          </button>
+          <button
+            type="button"
+            class="tab"
+            :class="{ active: tab === 'trainer' }"
+            :aria-pressed="tab === 'trainer'"
+            @click="tab = 'trainer'"
+          >
+            Trainer
+          </button>
+        </nav>
         <button
           type="button"
-          class="tab"
-          :class="{ active: tab === 'sim' }"
-          :aria-pressed="tab === 'sim'"
-          @click="tab = 'sim'"
+          class="theme-toggle"
+          :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+          :aria-pressed="theme === 'light'"
+          @click="theme = theme === 'dark' ? 'light' : 'dark'"
         >
-          Simulator
+          <span aria-hidden="true">{{ theme === 'dark' ? '☀' : '☾' }}</span>
         </button>
-        <button
-          type="button"
-          class="tab"
-          :class="{ active: tab === 'trainer' }"
-          :aria-pressed="tab === 'trainer'"
-          @click="tab = 'trainer'"
-        >
-          Trainer
-        </button>
-      </nav>
+      </div>
     </header>
 
     <div class="workspace">
-      <Simulator v-if="tab === 'sim'" />
-      <TrainerView v-else />
+      <Simulator v-if="tab === 'sim'" :theme="theme" />
+      <TrainerView v-else :theme="theme" />
     </div>
   </div>
 </template>
@@ -47,6 +59,8 @@ const tab = ref<'sim' | 'trainer'>('sim')
 <style scoped>
 .app-shell {
   min-height: 100vh;
+  background: var(--color-app-bg);
+  color: var(--color-text);
 }
 
 .topbar {
@@ -60,7 +74,7 @@ const tab = ref<'sim' | 'trainer'>('sim')
   min-height: 64px;
   padding: var(--space-3) var(--space-5);
   border-bottom: 1px solid var(--color-border);
-  background: rgba(8, 11, 16, 0.88);
+  background: var(--color-topbar);
   backdrop-filter: blur(16px);
 }
 
@@ -94,6 +108,24 @@ const tab = ref<'sim' | 'trainer'>('sim')
   background: var(--color-bg-alt);
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  border-color: var(--color-border-strong);
+  background: var(--color-panel);
+  color: var(--color-text-soft);
+  font-weight: 700;
+}
+
 .tab {
   min-height: 36px;
   padding: var(--space-2) var(--space-4);
@@ -125,12 +157,20 @@ const tab = ref<'sim' | 'trainer'>('sim')
     padding: var(--space-3) var(--space-4);
   }
 
+  .header-actions {
+    width: 100%;
+  }
+
   .tabs {
     width: 100%;
   }
 
   .tab {
     flex: 1;
+  }
+
+  .theme-toggle {
+    justify-content: center;
   }
 }
 </style>
