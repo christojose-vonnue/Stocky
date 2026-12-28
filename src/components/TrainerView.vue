@@ -10,11 +10,17 @@ import RevealPanel from './RevealPanel.vue'
 import { useAttempts } from '../composables/useAttempts'
 import { HORIZON, score } from '../trainer/scoring'
 import type { Decision } from '../trainer/types'
+import StatsView from './StatsView.vue'
+import { randomSessions } from '../trainer/randomWalk'
+import { RANDOM_SYMBOL } from '../trainer/stats'
 
 const symbols = ref<string[]>([])
 
 // how to get one round; useTrainer decides when to call it
+const useRandom = ref(false)
+const showStats = ref(false)
 async function loadRound() {
+  if (useRandom.value) return pickRound(RANDOM_SYMBOL, randomSessions())
   if (symbols.value.length === 0) symbols.value = await loadSymbols()
   const symbol = symbols.value[Math.floor(Math.random() * symbols.value.length)]!
   return pickRound(symbol, await loadSessions(symbol))
@@ -67,6 +73,12 @@ const levels = computed(() => {
   <section style="padding: 8px">
     <button :disabled="state === 'loading'" @click="newRound">New round</button>
     <InfoButton />
+    <label>
+    <input v-model="useRandom" type="checkbox" :disabled="state === 'loading'" @change="newRound" />
+      Random data
+    </label>
+    <button type="button" @click="showStats = !showStats">Stats</button>
+    <StatsView v-if="showStats" :attempts="attempts" />
     <p v-if="state === 'loading'">Loading...</p>
     <p v-else-if="state === 'error'">Could not load data. Did you run scripts/prepare.ts?</p>
     <template v-else-if="round">
