@@ -6,6 +6,10 @@ import { useTrainer } from '../composables/useTrainer'
 import { loadSessions, loadSymbols, pickRound } from '../trainer/deck'
 import { openingRange, vwap } from '../trainer/indicators'
 import InfoButton from './InfoButton.vue'
+import RevealPanel from './RevealPanel.vue'
+import { useAttempts } from '../composables/useAttempts'
+import { HORIZON, score } from '../trainer/scoring'
+import type { Decision } from '../trainer/types'
 
 const symbols = ref<string[]>([])
 
@@ -18,8 +22,33 @@ async function loadRound() {
 
 const { state, round, decision, newRound, submit } = useTrainer(loadRound)
 
+const { attempts } = useAttempts()
+const last = computed(() => attempts.value[attempts.value.length - 1])
+
+// future candles join the chart only after the call is locked
+const shown = computed(() => {
+  const r = round.value
+  if (!r) return []
+  return state.value === 'revealed' ? [...r.visible, ...r.future.slice(0, HORIZON)] : r.visible
+})
+
+function onCommit(call: Decision) {
+  const r = round.value
+  if (!r || state.value !== 'deciding') return
+  submit(call)
+  const result = score(r.visible, r.future)
+  attempts.value.push({
+    ...call,
+    ...result,
+    symbol: r.symbol,
+    date: r.date,
+    cutoff: r.visible[r.visible.length - 1]!.minutes,
+    correct: call.direction === result.outcome,
+  })
+}
+
 // computed from the visible candles only
-const vwapValues = computed(() => (round.value ? vwap(round.value.visible) : []))
+const vwapValues = computed(() => vwap(shown.value))
 const levels = computed(() => {
   const r = round.value
   if (!r) return []
@@ -42,13 +71,9 @@ const levels = computed(() => {
     <p v-else-if="state === 'error'">Could not load data. Did you run scripts/prepare.ts?</p>
     <template v-else-if="round">
       <p>Stock and date are hidden. Orange line: VWAP. Dashed: previous day (PDH, PDL, PDC) and opening range (ORH, ORL).</p>
-      <CandleChart :candles="round.visible" :vwap="vwapValues" :levels="levels" />
-
-      <DecisionForm v-if="state === 'deciding'" @commit="submit" />
-      <p v-else-if="decision">
-        Locked: <strong>{{ decision.direction }}</strong>
-        ({{ decision.confidence }}, {{ decision.pattern }}). "{{ decision.reason }}"
-      </p>
+      <CandleChart :key="state" :candles="shown" :vwap="vwapValues" :levels="levels" />
+      <DecisionForm v-if="state === 'deciding'" @commit="onCommit" />
+      <RevealPanel v-else-if="last" :attempt="last" :total="attempts.length" />
     </template>
   </section>
 </template>

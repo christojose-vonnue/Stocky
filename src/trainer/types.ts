@@ -32,3 +32,12 @@ export interface Decision {
   pattern: Pattern
   reason: string
 }
+
+export interface Attempt extends Decision {
+  symbol: string
+  date: string
+  cutoff: number
+  outcome: Direction
+  movePct: number
+  correct: boolean
+}
