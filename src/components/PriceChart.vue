@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import {
+  ColorType,
   createChart,
   LineSeries,
   type IChartApi,
@@ -24,9 +25,35 @@ function toPoint(p: Point) {
 onMounted(() => {
   chart = createChart(container.value!, {
     autoSize: true,
-    timeScale: { timeVisible: true, secondsVisible: true },
+    layout: {
+      background: { type: ColorType.Solid, color: '#0d1118' },
+      textColor: '#9ba9bd',
+      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+    },
+    grid: {
+      vertLines: { color: '#263244' },
+      horzLines: { color: '#263244' },
+    },
+    crosshair: {
+      vertLine: { color: '#4da3ff', labelBackgroundColor: '#4da3ff' },
+      horzLine: { color: '#4da3ff', labelBackgroundColor: '#4da3ff' },
+    },
+    rightPriceScale: {
+      borderColor: '#263244',
+      textColor: '#718096',
+    },
+    timeScale: {
+      borderColor: '#263244',
+      timeVisible: true,
+      secondsVisible: true,
+    },
   })
-  series = chart.addSeries(LineSeries, { color: '#2962ff', lineWidth: 2 })
+  series = chart.addSeries(LineSeries, {
+    color: '#4da3ff',
+    lineWidth: 2,
+    priceLineVisible: false,
+    lastValueVisible: true,
+  })
   series.setData(props.points.map(toPoint))
 })
 
@@ -43,13 +70,16 @@ onUnmounted(() => chart.remove())
 </script>
 
 <template>
-  <div ref="container" class="chart"></div>
+  <div ref="container" class="chart" aria-label="Live price chart"></div>
 </template>
 
 <style scoped>
 .chart {
   width: 100%;
-  max-width: 700px;
-  height: 300px;
+  height: clamp(280px, 36vw, 420px);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-alt);
 }
 </style>
